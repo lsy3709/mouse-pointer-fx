@@ -261,6 +261,68 @@ def test_keycast_non_jamo_in_hangul_flushes():
 
 
 # ---------------------------------------------------------------------------
+# KeyCast: 한글 모드 Shift 입력 (실측 회귀 — 2026-11-19)
+#   한글 IME 는 ㄲㄸㅃㅆㅉㅒㅖ 외 키에서 Shift 를 무시한다(Shift+ㅇ = ㅇ).
+#   pynput 은 Shift 시 대문자를 주므로, 매핑에 없는 대문자는 소문자 자모로 봐야 한다.
+#   기대값은 실제 앱(Tk/IMM32)이 받은 글자(정답)를 실측한 값이다.
+# ---------------------------------------------------------------------------
+def test_keycast_hangul_shift_nondouble_maps_like_ime():
+    """Shift+ㅇ,ㅏ,ㄴ -> '안' (실측 정답). 수정 전 keycast 는 'Dㅏ' 로 깨졌다."""
+    kc = KeyCast(duration=10.0, hangul=True, clock=FakeClock())
+    type_keys(kc, "Dks")
+    assert kc.text() == "안"
+
+
+def test_keycast_hangul_shift_g_maps_to_h():
+    """Shift+ㅎ,ㅏ,ㄴ -> '한' (실측 정답). 수정 전 'Gㅏ'."""
+    kc = KeyCast(duration=10.0, hangul=True, clock=FakeClock())
+    type_keys(kc, "Gks")
+    assert kc.text() == "한"
+
+
+def test_keycast_hangul_shift_rollover_haesseo():
+    """ㅆ 뒤 Shift 를 늦게 떼는 실제 타이핑: g,o,T,D,j -> '했어' (실측 정답, 수정 전 '했Dㅓ')."""
+    kc = KeyCast(duration=10.0, hangul=True, clock=FakeClock())
+    type_keys(kc, "goTDj")
+    assert kc.text() == "했어"
+
+
+def test_keycast_hangul_shift_rollover_isseo():
+    """d,l,T,D,j -> '있어' (실측 정답, 수정 전 '있Dㅓ')."""
+    kc = KeyCast(duration=10.0, hangul=True, clock=FakeClock())
+    type_keys(kc, "dlTDj")
+    assert kc.text() == "있어"
+
+
+def test_keycast_hangul_shift_doubles_unchanged():
+    """Shift 자모(ㄲㄸㅃㅆㅉㅒㅖ)는 그대로 된소리/복모음이어야 한다."""
+    kc = KeyCast(duration=10.0, hangul=True, clock=FakeClock())
+    type_keys(kc, "Rk")        # ㄲ ㅏ
+    assert kc.text() == "까"
+    kc2 = KeyCast(duration=10.0, hangul=True, clock=FakeClock())
+    type_keys(kc2, "dO")       # ㅇ ㅒ
+    assert kc2.text() == "얘"
+    kc3 = KeyCast(duration=10.0, hangul=True, clock=FakeClock())
+    type_keys(kc3, "dP")       # ㅇ ㅖ
+    assert kc3.text() == "예"
+
+
+def test_keycast_hangul_no_uppercase_letter_leaks():
+    """한글 모드에서 A~Z 어떤 대문자도 영문으로 새지 않아야 한다."""
+    for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+        kc = KeyCast(duration=10.0, hangul=True, clock=FakeClock())
+        kc.feed_char(ch)
+        assert not kc.text().isascii(), f"{ch} 가 영문으로 표시됨: {kc.text()!r}"
+
+
+def test_keycast_english_mode_keeps_uppercase():
+    """영문 모드에서는 대문자를 그대로 보여준다(수정이 영문 모드에 영향 없어야 함)."""
+    kc = KeyCast(duration=10.0, hangul=False, clock=FakeClock())
+    type_keys(kc, "DKs")
+    assert kc.text() == "DKs"
+
+
+# ---------------------------------------------------------------------------
 # KeyCast: 만료(expiry) — 주입 시계로 결정론적 검증
 # ---------------------------------------------------------------------------
 def test_keycast_expiry():

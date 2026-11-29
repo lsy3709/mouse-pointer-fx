@@ -29,6 +29,20 @@ QWERTY_TO_JAMO: dict[str, str] = {
     "n": "ㅜ", "b": "ㅠ", "m": "ㅡ", "l": "ㅣ",
 }
 
+
+def jamo_for(ch: str) -> Optional[str]:
+    """두벌식 IME 와 같은 규칙으로 문자 1개를 자모로 바꾼다(자모가 아니면 None).
+
+    한글 IME 는 Shift 자모(ㄲㄸㅃㅆㅉㅒㅖ = R E Q T W O P) 외의 키에서 Shift 를 무시한다.
+    pynput 은 Shift 가 눌리면 대문자를 주므로(예: Shift+ㅇ → 'D'), 매핑에 없는 대문자는
+    소문자 자모로 봐야 IME 출력과 일치한다. ㅆ 뒤 Shift 를 늦게 떼는 흔한 타이핑
+    (했어·있어)에서 'D' 가 영문으로 새던 문제의 수정 지점(2026-11-19 실측).
+    """
+    jamo = QWERTY_TO_JAMO.get(ch)
+    if jamo is None and len(ch) == 1 and ch.isupper():
+        jamo = QWERTY_TO_JAMO.get(ch.lower())
+    return jamo
+
 # ---------------------------------------------------------------------------
 # 유니코드 한글 조합 테이블
 # ---------------------------------------------------------------------------
@@ -432,12 +446,13 @@ class KeyCast:
     def feed_char(self, ch: str) -> None:
         """출력 문자 1글자(영문/숫자/기호)를 입력한다.
 
-        한글 모드이고 ch 가 두벌식 매핑에 있으면 자모로 조합하고,
+        한글 모드이고 ch 가 IME 규칙상 자모(jamo_for — Shift 대문자 포함)면 조합하고,
         아니면 조합을 flush 한 뒤 ch 를 그대로 덧붙인다.
         """
         self._ensure_fresh()
-        if self._hangul and ch in QWERTY_TO_JAMO:
-            self._auto.feed(QWERTY_TO_JAMO[ch])
+        jamo = jamo_for(ch) if self._hangul else None
+        if jamo is not None:
+            self._auto.feed(jamo)
         else:
             self._flush_auto()
             self._committed += ch
