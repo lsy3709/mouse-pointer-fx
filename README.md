@@ -10,7 +10,7 @@ _A Windows overlay for presentations: laser pointer, click effects & on‑screen
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white)
 ![GUI](https://img.shields.io/badge/GUI-PyQt6-41CD52?logo=qt&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-88%20passed-success)
+![Tests](https://img.shields.io/badge/tests-99%20passed-success)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
 <br/>
@@ -60,7 +60,12 @@ python run.py
 ```powershell
 build.bat
 ```
-→ `dist\MousePointerFX.exe` 생성. Python 설치 없이 더블클릭으로 실행됩니다.
+→ `dist\MousePointerFX.exe`(약 35MB, 파일 하나) 생성. Python 설치 없이 더블클릭으로 실행됩니다.
+
+- 빌드가 끝나면 만든 exe로 **자체 점검**(`MousePointerFX.exe --selftest 결과파일`)을 자동으로 돌려 모듈 · Qt · 입력 후킹 · Win32 호출이 빠짐없이 들어갔는지 확인합니다(결과: `dist\selftest.txt`). 점검은 창을 띄우거나 커서 · 설정을 바꾸지 않습니다.
+- 빌드하는 동안만 PATH를 Python + Windows 폴더로 좁힙니다. PATH에 아나콘다 같은 다른 도구 폴더가 있으면 그쪽 `icuuc.dll`(ICU) · C 런타임이 exe에 섞여 들어가 Qt가 `DLL load failed … 프로시저를 찾을 수 없습니다`로 멈추기 때문입니다.
+- 소스로 실행 중이면(`실행.bat`) 트레이에서 먼저 **종료**한 뒤 exe를 실행하세요(중복 실행 방지). “Windows 시작 시 자동 실행”이 켜져 있으면 exe를 한 번 실행하는 순간 자동 시작도 exe 경로로 바뀝니다.
+- 다시 빌드할 때는 exe를 먼저 종료하세요(실행 중이면 파일을 덮어쓸 수 없음). 첫 실행은 압축을 푸느라 2~3초 걸립니다.
 
 ## ⚙️ 설정
 
@@ -93,7 +98,7 @@ build.bat
 ```powershell
 python -m pytest tests/ -q
 ```
-설정 병합/저장, 클릭·레이저 효과 수명, 키 입력 분류·단축키 매칭, 한글 두벌식 조합, 오버레이 재동기화 등 **88개** 단위 테스트.
+설정 병합/저장, 클릭·레이저 효과 수명, 키 입력 분류·단축키 매칭, 한글 두벌식 조합(Shift 입력 포함), 오버레이 재동기화, 빌드 자체 점검 등 **99개** 단위 테스트.
 
 ## 📂 프로젝트 구조
 
@@ -110,6 +115,7 @@ src/mousepointerfx/
   win_cursor.py             시스템 커서 숨김/복원(ctypes)
   win_ime.py                포그라운드 한/영(IME) 상태 조회(ctypes)
   settings_window.py        설정 UI
+  selftest.py               빌드 검증용 자체 점검(--selftest)
 tests/                      단위 테스트
 실행.bat / build.bat        실행 / .exe 빌드
 ```

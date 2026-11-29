@@ -44,7 +44,22 @@ def _safe_restore_cursor() -> None:
         pass
 
 
+def _selftest(argv) -> int:
+    """`--selftest [결과파일]`: 앱을 띄우지 않고 묶음 상태만 점검한다(빌드 검증용)."""
+    out = argv[2] if len(argv) > 2 else None
+    try:
+        from mousepointerfx.selftest import run_selftest
+    except BaseException:
+        if out:
+            with open(out, "w", encoding="utf-8") as f:
+                f.write("FAIL 자체 점검 모듈을 불러오지 못함\n" + traceback.format_exc())
+        return 2
+    return run_selftest(out)
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--selftest":
+        raise SystemExit(_selftest(sys.argv))
     try:
         from mousepointerfx.app import main
         raise SystemExit(main())
