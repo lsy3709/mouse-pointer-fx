@@ -37,7 +37,16 @@ _A Windows overlay for presentations: laser pointer, click effects & on‑screen
 
 ## 🚀 빠른 시작
 
-### 더블클릭 (가장 쉬움)
+### exe 받아서 실행 (가장 쉬움 · Python 불필요)
+1. [**최신 릴리스**](https://github.com/lsy3709/mouse-pointer-fx/releases/latest)에서 **`MousePointerFX.exe`**를 받습니다(약 35MB, 파일 하나) — [바로 받기](https://github.com/lsy3709/mouse-pointer-fx/releases/latest/download/MousePointerFX.exe)
+2. 더블클릭하면 트레이(우측 하단 `^`)에 빨간 점 아이콘이 생깁니다. 우클릭 → 설정/종료, 더블클릭 → 설정.
+
+- Python · `.bat` · 관리자 권한이 필요 없습니다(Python과 C/C++ 런타임이 exe 안에 들어 있음). Windows 10/11 64비트.
+- **“Windows의 PC 보호”** 창이 뜨면 코드 서명이 없는 exe라서 그렇습니다 — **추가 정보 → 실행**을 누르세요.
+- 받은 파일이 맞는지는 릴리스 설명의 SHA-256과 비교하세요: `Get-FileHash .\MousePointerFX.exe -Algorithm SHA256`
+- 소스 버전(`실행.bat`)이 실행 중이면 트레이에서 먼저 **종료**한 뒤 exe를 실행하세요(중복 실행 방지).
+
+### 소스로 실행 (`실행.bat`)
 1. **`실행.bat`** 더블클릭 — 최초 1회 필요한 패키지를 자동 설치하고 콘솔 없이 실행합니다.
 2. 트레이(우측 하단 `^`)에 빨간 점 아이콘이 생깁니다. 우클릭 → 설정/종료, 더블클릭 → 설정.
 
@@ -56,6 +65,8 @@ python run.py
 | `Ctrl` + `Alt` + `K` | 키 입력 표시 켜기/끄기 |
 
 ## 📦 실행 파일(.exe)로 빌드
+
+직접 빌드하지 않아도 [릴리스](https://github.com/lsy3709/mouse-pointer-fx/releases/latest)에서 빌드된 exe를 받을 수 있습니다. 소스를 고쳐 새로 만들 때만 아래를 쓰세요.
 
 ```powershell
 build.bat
